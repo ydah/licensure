@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | licensure</title>
+  <meta name="description" content="Compare dependency licenses in Gemfile.lock with your project&#x27;s allow list.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">licensure</a>
+    <a href="https://github.com/ydah/licensure">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#quick-start">Quick Start</a>
+<a href="#configuration">Configuration</a>
+<a href="#commands">Commands</a>
+<a href="#output-formats">Output Formats</a>
+<a href="#ci-example-github-actions">CI Example (GitHub Actions)</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/licensure#readme">licensure README on main</a>. Check the <a href="https://rubygems.org/gems/licensure">published version</a> for release availability.</p>
+<h2 id="quick-start">Quick Start</h2>
+<p>Initialize config:</p>
+<pre><code class="language-bash">licensure init
+</code></pre>
+<p>List dependency licenses:</p>
+<pre><code class="language-bash">licensure list
+</code></pre>
+<p>Check licenses against <code>.licensure.yml</code>:</p>
+<pre><code class="language-bash">licensure check
+</code></pre>
+<h2 id="configuration">Configuration</h2>
+<p>Licensure uses <code>.licensure.yml</code>:</p>
+<pre><code class="language-yaml">allowed_licenses:
+  - MIT
+  - Apache-2.0
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - ISC
+  - Ruby
+
+ignored_gems:
+  - bundler
+  - rake
+
+deny_unknown: true
+</code></pre>
+<ul>
+<li><code>allowed_licenses</code>: Allowed license identifiers. Empty means allow all. For gems with multiple licenses, all reported licenses must be included.</li>
+<li><code>ignored_gems</code>: Gem names excluded from checks.</li>
+<li><code>deny_unknown</code>: Treat gems without license metadata as warnings.</li>
+</ul>
+<p>When a gem reports non-SPDX license text and its <code>source_code_uri</code> or <code>homepage</code> points to GitHub, Licensure queries the GitHub repository license API and normalizes matched labels to <code>spdx_id</code> (for example, <code>Apache License, Version 2.0</code> -&gt; <code>Apache-2.0</code>). Set <code>GITHUB_TOKEN</code> in CI to reduce API rate-limit risk.</p>
+<h2 id="commands">Commands</h2>
+<pre><code class="language-bash">licensure list [--format table|csv|json|markdown] [--recursive] [--output FILE] [--gemfile-lock PATH]
+licensure check [--config FILE] [--recursive] [--format table|csv|json|markdown] [--gemfile-lock PATH]
+licensure init
+licensure version
+licensure help [command]
+</code></pre>
+<h2 id="output-formats">Output Formats</h2>
+<p><code>list</code> and <code>check</code> support:</p>
+<ul>
+<li><code>table</code></li>
+<li><code>csv</code></li>
+<li><code>json</code></li>
+<li><code>markdown</code></li>
+</ul>
+<p>Example:</p>
+<pre><code class="language-bash">licensure list --format json
+licensure check --format markdown
+</code></pre>
+<h2 id="ci-example-github-actions">CI Example (GitHub Actions)</h2>
+<pre><code class="language-yaml">name: License Check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: &quot;3.3&quot;
+          bundler-cache: true
+      - run: gem install licensure
+      - run: licensure check
+</code></pre>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/licensure">RubyGems</a>
+  <a href="https://github.com/ydah/licensure#readme">README</a>
+  <a href="https://github.com/ydah/licensure/issues">Issues</a>
+</footer>
+</body>
+</html>
